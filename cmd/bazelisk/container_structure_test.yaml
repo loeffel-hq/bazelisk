@@ -33,6 +33,9 @@ fileExistenceTests:
   - name: "sh"
     path: "/usr/bin/sh"
     shouldExist: true
+  - name: "awk"
+    path: "/usr/bin/awk"
+    shouldExist: true
   - name: "ca-certificates"
     path: "/etc/ssl/certs/ca-certificates.crt"
     shouldExist: true

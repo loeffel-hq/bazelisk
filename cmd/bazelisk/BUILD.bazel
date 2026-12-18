@@ -24,6 +24,13 @@ pkg_mklink(
 )
 
 pkg_mklink(
+    name = "bazelisk_awk_link",
+    link_name = "/usr/bin/awk",
+    target = "mawk",
+    visibility = ["//visibility:private"],
+)
+
+pkg_mklink(
     name = "bazelisk_sh_link",
     link_name = "/usr/bin/sh",
     target = "bash",
@@ -103,6 +110,7 @@ pkg_files(
 pkg_tar(
     name = "bazelisk_filesystem_tar",
     srcs = [
+        ":bazelisk_awk_link",
         ":bazelisk_bazel_link",
         ":bazelisk_bazelisk",
         ":bazelisk_bin_link",
