@@ -84,9 +84,13 @@ apt.install(
     packages = [
         "bash",
         "coreutils",
+        "diffutils",
+        "findutils",
+        "grep",
         "libc-bin",
         "libgcc-s1",
         "libstdc++6",
+        "sed",
         "zlib1g",
     ],
 )
