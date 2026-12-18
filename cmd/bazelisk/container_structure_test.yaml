@@ -5,7 +5,9 @@ metadataTest:
   cmd: ["bash"]
   exposedPorts: []
   volumes: []
-  labels: []
+  labels:
+    - key: "org.opencontainers.image.source"
+      value: "https://github.com/loeffel-hq/bazelisk"
   envVars:
     - key: "HOME"
       value: "/root"

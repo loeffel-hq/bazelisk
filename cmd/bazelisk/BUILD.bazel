@@ -179,6 +179,9 @@ oci_image(
         "PATH": "/usr/local/bin:/usr/bin",
         "SSL_CERT_FILE": "/etc/ssl/certs/ca-certificates.crt",
     },
+    labels = {
+        "org.opencontainers.image.source": "https://github.com/loeffel-hq/bazelisk",
+    },
     os = "linux",
     target_compatible_with = ["@platforms//os:linux"],
     tars = [
