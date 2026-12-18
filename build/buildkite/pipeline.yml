@@ -34,23 +34,25 @@ steps:
           context: "buildkite/status"
     steps:
       - !!merge <<: *bazel-container
-        label: "global"
+        label: "global: production"
         command:
           - *init
           - bazel run //tools/format:format.check
           - bazel test //...
+          - bazel build //...
           - *stop
-  - group: "Push"
-    key: "push"
-    if: build.branch == "main"
-    depends_on: "global"
+  - group: "Deployment: production"
+    key: "deployment-production"
+    depends_on:
+      - "global"
     steps:
       - !!merge <<: *bazel-container
-        label: "push"
+        label: "deployment: production"
         secrets:
           - BAZELISK_GITHUB_TOKEN
         command:
           - *init
           - *ghcr
-          - bazel run //deployments/production:production_bazelisk_image_push
+          - bazel run //deployments/production:oci_push_bazelisk
           - *stop
+        if: build.branch == "main"

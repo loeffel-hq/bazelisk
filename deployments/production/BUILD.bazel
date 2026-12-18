@@ -8,7 +8,7 @@ filegroup(
 )
 
 oci_push(
-    name = "production_bazelisk_image_push",
+    name = "oci_push_bazelisk",
     image = "//cmd/bazelisk:bazelisk_image",
     remote_tags = ["latest"],
     repository = image(),
