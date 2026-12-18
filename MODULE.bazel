@@ -83,6 +83,8 @@ apt.install(
     mergedusr = True,
     packages = [
         "bash",
+        "coreutils",
+        "libc-bin",
         "libgcc-s1",
         "libstdc++6",
         "zlib1g",
