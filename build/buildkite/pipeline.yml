@@ -34,7 +34,7 @@ steps:
           context: "buildkite/status"
     steps:
       - !!merge <<: *bazel-container
-        label: "global: production"
+        label: "global"
         command:
           - *init
           - bazel run //tools/format:format.check
