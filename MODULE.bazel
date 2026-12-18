@@ -90,6 +90,7 @@ apt.install(
         "libc-bin",
         "libgcc-s1",
         "libstdc++6",
+        "mawk",
         "sed",
         "zlib1g",
     ],
