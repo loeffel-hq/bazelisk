@@ -1,6 +1,5 @@
 secrets:
   - BUILDBUDDY_API_KEY
-  - BAZELISK_GITHUB_TOKEN
 _templates:
   - &init |
     df -h /root/.cache/bazel
@@ -48,6 +47,8 @@ steps:
     steps:
       - !!merge <<: *bazel-container
         label: "push"
+        secrets:
+          - BAZELISK_GITHUB_TOKEN
         command:
           - *init
           - *ghcr
