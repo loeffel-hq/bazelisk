@@ -37,6 +37,9 @@ multitool.hub(
 use_repo(multitool, "bazelisk_multitool", "multitool")
 
 register_toolchains(
+    "@multitool//toolchains:crane_linux_arm64_toolchain_target",
+    "@multitool//toolchains:crane_linux_x86_64_toolchain_target",
+    "@multitool//toolchains:crane_macos_arm64_toolchain_target",
     "@multitool//toolchains:ls-lint_linux_arm64_toolchain_target",
     "@multitool//toolchains:ls-lint_linux_x86_64_toolchain_target",
     "@multitool//toolchains:ls-lint_macos_arm64_toolchain_target",

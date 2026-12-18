@@ -10,8 +10,7 @@ _templates:
     echo "build --@aspect_rules_lint//lint:fail_on_violation" >> $$HOME/.bazelrc
     bazel version
   - &ghcr |
-    mkdir -p $$HOME/.docker
-    echo "{\"auths\":{\"ghcr.io\":{\"auth\":\"$$(echo -n "loeffel-io:$$BAZELISK_GITHUB_TOKEN" | base64 -w0)\"}}}" > $$HOME/.docker/config.json
+    echo "$$BAZELISK_GITHUB_TOKEN" | bazel run @multitool//tools/crane -- auth login ghcr.io --username loeffel-io --password-stdin
   - &stop |
     bazel shutdown
     sync
