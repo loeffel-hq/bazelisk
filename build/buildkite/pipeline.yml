@@ -13,8 +13,12 @@ _templates:
   - &stop |
     bazel shutdown
     sync
+  - &cache-linux-amd64
+    name: "bazel-linux-amd64"
+    paths:
+      - "/var/cache/bazel"
   - &bazel-container
-    cache: "/var/cache/bazel"
+    cache: *cache-linux-amd64
     plugins:
       - docker#v5.15.0:
           image: "gcr.io/bazel-public/bazel:9.3.3"
@@ -37,7 +41,7 @@ steps:
         label: "global"
         command:
           - *init
-          - bazel run //tools/format:format.check
+          - bazel run //tools/format:format.check -- .
           - bazel test //...
           - bazel build //...
           - *stop

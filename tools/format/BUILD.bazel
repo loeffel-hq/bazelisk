@@ -2,6 +2,7 @@ load("@aspect_rules_lint//format:defs.bzl", "format_multirun")
 
 format_multirun(
     name = "format",
+    disable_git_attribute_checks = True,
     starlark = "@buildifier_prebuilt//:buildifier",
     visibility = ["//visibility:public"],
     yaml = "@aspect_rules_lint//format:yamlfmt",
