@@ -1,0 +1,3 @@
+{
+  "extends": ["github>loeffel-hq/global-renovate-config"]
+}

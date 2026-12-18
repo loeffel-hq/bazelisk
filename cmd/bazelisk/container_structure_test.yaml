@@ -1,0 +1,44 @@
+schemaVersion: "2.0.0"
+metadataTest:
+  user: "0:0"
+  entrypoint: []
+  cmd: ["bash"]
+  exposedPorts: []
+  volumes: []
+  labels: []
+  envVars:
+    - key: "HOME"
+      value: "/root"
+    - key: "LANG"
+      value: "C.UTF-8"
+    - key: "PATH"
+      value: "/usr/local/bin:/usr/bin"
+    - key: "SSL_CERT_FILE"
+      value: "/etc/ssl/certs/ca-certificates.crt"
+fileExistenceTests:
+  # tools
+  - name: "bazelisk"
+    path: "/usr/local/bin/bazelisk"
+    shouldExist: true
+    permissions: "-rwxr-xr-x"
+  - name: "bazel"
+    path: "/usr/local/bin/bazel"
+    shouldExist: true
+  # base system
+  - name: "bash"
+    path: "/usr/bin/bash"
+    shouldExist: true
+  - name: "sh"
+    path: "/usr/bin/sh"
+    shouldExist: true
+  - name: "ca-certificates"
+    path: "/etc/ssl/certs/ca-certificates.crt"
+    shouldExist: true
+  - name: "root"
+    path: "/root"
+    shouldExist: true
+    permissions: "drwx------"
+  - name: "tmp"
+    path: "/tmp"
+    shouldExist: true
+    permissions: "dtrwxrwxrwx"

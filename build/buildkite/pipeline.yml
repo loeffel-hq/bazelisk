@@ -1,0 +1,56 @@
+secrets:
+  - BUILDBUDDY_API_KEY
+  - BAZELISK_GITHUB_TOKEN
+_templates:
+  - &init |
+    df -h /root/.cache/bazel
+    echo "common --remote_header=x-buildbuddy-api-key=$$BUILDBUDDY_API_KEY" >> $$HOME/.bazelrc
+    echo "common --bes_header=x-buildbuddy-api-key=$$BUILDBUDDY_API_KEY" >> $$HOME/.bazelrc
+    echo "common --bes_upload_mode=wait_for_upload_complete" >> $$HOME/.bazelrc
+    echo "build --@aspect_rules_lint//lint:fail_on_violation" >> $$HOME/.bazelrc
+    bazel version
+  - &ghcr |
+    mkdir -p $$HOME/.docker
+    echo "{\"auths\":{\"ghcr.io\":{\"auth\":\"$$(echo -n "loeffel-io:$$BAZELISK_GITHUB_TOKEN" | base64 -w0)\"}}}" > $$HOME/.docker/config.json
+  - &stop |
+    bazel shutdown
+    sync
+  - &bazel-container
+    cache: "/var/cache/bazel"
+    plugins:
+      - docker#v5.15.0:
+          image: "gcr.io/bazel-public/bazel:9.3.3"
+          entrypoint: ""
+          shell: ["/bin/bash", "-e", "-c"]
+          user: "root"
+          volumes:
+            - "/var/cache/bazel:/root/.cache/bazel"
+          environment:
+            - "BUILDBUDDY_API_KEY"
+            - "BAZELISK_GITHUB_TOKEN"
+steps:
+  - group: "Global"
+    key: "global"
+    notify:
+      - github_commit_status:
+          context: "buildkite/status"
+    steps:
+      - !!merge <<: *bazel-container
+        label: "global"
+        command:
+          - *init
+          - bazel run //tools/format:format.check
+          - bazel test //...
+          - *stop
+  - group: "Push"
+    key: "push"
+    if: build.branch == "main"
+    depends_on: "global"
+    steps:
+      - !!merge <<: *bazel-container
+        label: "push"
+        command:
+          - *init
+          - *ghcr
+          - bazel run //deployments/production:production_bazelisk_image_push
+          - *stop

@@ -1,0 +1,248 @@
+load("@aspect_bazel_lib//lib:transitions.bzl", "platform_transition_filegroup")
+load("@container_structure_test//:defs.bzl", "container_structure_test")
+load("@rules_distroless//distroless:defs.bzl", "cacerts", "flatten", "group", "passwd")
+load("@rules_oci//oci:defs.bzl", "oci_image", "oci_image_index", "oci_load")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_attributes", "pkg_files", "pkg_mkdirs", "pkg_mklink")
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
+load("//:vars.bzl", "platforms")
+
+filegroup(
+    name = "files",
+    data = glob(["**"]),
+    visibility = ["//visibility:public"],
+)
+
+#####################################################################
+## layers of the bazelisk image #####################################
+#####################################################################
+
+pkg_mklink(
+    name = "bazelisk_bazel_link",
+    link_name = "/usr/local/bin/bazel",
+    target = "bazelisk",
+    visibility = ["//visibility:private"],
+)
+
+pkg_mklink(
+    name = "bazelisk_sh_link",
+    link_name = "/usr/bin/sh",
+    target = "bash",
+    visibility = ["//visibility:private"],
+)
+
+# merged /usr
+pkg_mklink(
+    name = "bazelisk_bin_link",
+    link_name = "/bin",
+    target = "usr/bin",
+    visibility = ["//visibility:private"],
+)
+
+pkg_mklink(
+    name = "bazelisk_sbin_link",
+    link_name = "/sbin",
+    target = "usr/sbin",
+    visibility = ["//visibility:private"],
+)
+
+pkg_mklink(
+    name = "bazelisk_lib_link",
+    link_name = "/lib",
+    target = "usr/lib",
+    visibility = ["//visibility:private"],
+)
+
+pkg_mklink(
+    name = "bazelisk_lib64_link",
+    link_name = "/lib64",
+    target = "usr/lib64",
+    visibility = ["//visibility:private"],
+)
+
+pkg_mkdirs(
+    name = "bazelisk_root_dir",
+    attributes = pkg_attributes(
+        gid = 0,
+        mode = "0700",
+        uid = 0,
+    ),
+    dirs = [
+        "/root",
+    ],
+    visibility = ["//visibility:private"],
+)
+
+pkg_mkdirs(
+    name = "bazelisk_tmp_dir",
+    attributes = pkg_attributes(
+        gid = 0,
+        mode = "1777",
+        uid = 0,
+    ),
+    dirs = [
+        "/tmp",
+    ],
+    visibility = ["//visibility:private"],
+)
+
+pkg_files(
+    name = "bazelisk_bazelisk",
+    srcs = [
+        "@bazelisk_multitool//tools/bazelisk",
+    ],
+    attributes = pkg_attributes(
+        gid = 0,
+        mode = "0755",
+        uid = 0,
+    ),
+    prefix = "/usr/local/bin",
+    target_compatible_with = ["@platforms//os:linux"],
+    visibility = ["//visibility:private"],
+)
+
+pkg_tar(
+    name = "bazelisk_filesystem_tar",
+    srcs = [
+        ":bazelisk_bazel_link",
+        ":bazelisk_bazelisk",
+        ":bazelisk_bin_link",
+        ":bazelisk_lib64_link",
+        ":bazelisk_lib_link",
+        ":bazelisk_root_dir",
+        ":bazelisk_sbin_link",
+        ":bazelisk_sh_link",
+        ":bazelisk_tmp_dir",
+    ],
+    extension = "tar.gz",
+    visibility = ["//visibility:private"],
+)
+
+cacerts(
+    name = "bazelisk_cacerts",
+    package = "@bazelisk_trixie_files//ca-certificates:data",
+    target_compatible_with = ["@platforms//os:linux"],
+    visibility = ["//visibility:private"],
+)
+
+passwd(
+    name = "bazelisk_passwd",
+    entries = [
+        {
+            "uid": 0,
+            "gid": 0,
+            "home": "/root",
+            "password": "x",
+            "shell": "/usr/bin/bash",
+            "username": "root",
+        },
+    ],
+    visibility = ["//visibility:private"],
+)
+
+group(
+    name = "bazelisk_group",
+    entries = [
+        {
+            "name": "root",
+            "gid": 0,
+            "password": "x",
+        },
+    ],
+    visibility = ["//visibility:private"],
+)
+
+flatten(
+    name = "bazelisk_trixie_tar",
+    compress = "gzip",
+    deduplicate = True,
+    target_compatible_with = ["@platforms//os:linux"],
+    tars = [
+        "@bazelisk_trixie//:bazelisk_trixie",
+    ],
+    visibility = ["//visibility:private"],
+)
+
+#####################################################################
+## bazelisk image ###################################################
+#####################################################################
+
+oci_image(
+    name = "bazelisk_image_linux",
+    architecture = select({
+        "@platforms//cpu:arm64": "arm64",
+        "@platforms//cpu:x86_64": "amd64",
+    }),
+    cmd = ["bash"],
+    env = {
+        "HOME": "/root",
+        "LANG": "C.UTF-8",
+        "PATH": "/usr/local/bin:/usr/bin",
+        "SSL_CERT_FILE": "/etc/ssl/certs/ca-certificates.crt",
+    },
+    os = "linux",
+    target_compatible_with = ["@platforms//os:linux"],
+    tars = [
+        ":bazelisk_trixie_tar",
+        ":bazelisk_cacerts",
+        ":bazelisk_passwd",
+        ":bazelisk_group",
+        ":bazelisk_filesystem_tar",
+    ],
+    user = "0:0",
+    visibility = ["//visibility:private"],
+)
+
+oci_image_index(
+    name = "bazelisk_image",
+    images = [
+        ":bazelisk_image_linux",
+    ],
+    platforms = platforms,
+    visibility = ["//visibility:public"],
+)
+
+#####################################################################
+## bazelisk image: tests ############################################
+#####################################################################
+
+oci_load(
+    name = "bazelisk_image_linux_tarball",
+    format = "docker",
+    image = ":bazelisk_image_linux",
+    repo_tags = ["latest"],
+)
+
+filegroup(
+    name = "bazelisk_image_linux_tarball_tar",
+    testonly = True,
+    srcs = [":bazelisk_image_linux_tarball"],
+    output_group = "tarball",
+)
+
+platform_transition_filegroup(
+    name = "bazelisk_image_linux_amd64_tarball_tar",
+    testonly = True,
+    srcs = [":bazelisk_image_linux_tarball_tar"],
+    target_platform = "//:linux_amd64",
+)
+
+platform_transition_filegroup(
+    name = "bazelisk_image_linux_arm64_tarball_tar",
+    testonly = True,
+    srcs = [":bazelisk_image_linux_tarball_tar"],
+    target_platform = "//:linux_arm64",
+)
+
+container_structure_test(
+    name = "bazelisk_image_linux_amd64_test",
+    configs = [":container_structure_test.yaml"],
+    driver = "tar",
+    image = ":bazelisk_image_linux_amd64_tarball_tar",
+)
+
+container_structure_test(
+    name = "bazelisk_image_linux_arm64_test",
+    configs = [":container_structure_test.yaml"],
+    driver = "tar",
+    image = ":bazelisk_image_linux_arm64_tarball_tar",
+)

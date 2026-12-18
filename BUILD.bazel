@@ -1,0 +1,40 @@
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+platform(
+    name = "linux_amd64",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+platform(
+    name = "linux_arm64",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@platforms//cpu:arm64",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "format",
+    actual = "//tools/format",
+)
+
+sh_test(
+    name = "ls_lint",
+    srcs = ["@multitool//tools/ls-lint"],
+    args = ["--config $(location :.ls-lint.yml)"],
+    data = glob([
+        "*.bzl",
+        "*.bazel",
+        "*.json",
+        "*.md",
+    ]) + [
+        ":.ls-lint.yml",
+        "//cmd/bazelisk:files",
+        "//deployments/production:files",
+    ],
+)

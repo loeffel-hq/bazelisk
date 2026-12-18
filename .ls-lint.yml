@@ -1,0 +1,16 @@
+ls:
+  .dir: snake_case
+  .json: snake_case
+  .yaml: snake_case
+  .yml: snake_case
+  .bzl: snake_case
+  .sh: snake_case
+  .md: SCREAMING_SNAKE_CASE
+  .bazel: SCREAMING_SNAKE_CASE
+ignore:
+  - .git
+  - .idea
+  - external
+  - bazel-*
+  - .ls-lint.yml
+  - '**/.DS_Store'

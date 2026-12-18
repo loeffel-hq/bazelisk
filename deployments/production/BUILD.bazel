@@ -1,0 +1,15 @@
+load("@rules_oci//oci:defs.bzl", "oci_push")
+load("//cmd/bazelisk:image.bzl", "image")
+
+filegroup(
+    name = "files",
+    data = glob(["**"]),
+    visibility = ["//visibility:public"],
+)
+
+oci_push(
+    name = "production_bazelisk_image_push",
+    image = "//cmd/bazelisk:bazelisk_image",
+    remote_tags = ["latest"],
+    repository = image(),
+)

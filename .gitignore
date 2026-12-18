@@ -1,0 +1,7 @@
+# custom
+.DS_Store
+.idea
+bazel-bin
+bazel-bazelisk
+bazel-out
+bazel-testlogs
